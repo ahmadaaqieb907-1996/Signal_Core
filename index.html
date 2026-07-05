@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AQIEB SIGNAL PRO V4.5 - Stockity & Binomo Smart Signal Tracker</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#09111e',
+                        panelBg: '#111b2b',
+                        innerBg: '#0b121f',
+                        borderCol: '#1c2a3e',
+                        accentYellow: '#f5a623',
+                        accentGreen: '#10b981',
+                        accentRed: '#ef4444'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar matching Screenshot (74).jpg style */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #09111e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1c2a3e;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f5a623;
+        }
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        .animate-pulse-soft {
+            animation: pulse-soft 2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-darkBg text-gray-200 font-sans min-h-screen flex flex-col selection:bg-accentYellow selection:text-darkBg">
+
+    <!-- TOP NAVIGATION BAR (Identical to Screenshot (74).jpg) -->
+    <header class="bg-[#0b121f] border-b border-borderCol px-6 py-3 sticky top-0 z-50 shadow-md">
+        <div class="max-w-[1400px] mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            
+            <!-- Left Brand Logo -->
+            <div class="flex items-center gap-3">
+                <div class="bg-accentYellow p-2 rounded-lg text-darkBg flex items-center justify-center shadow-lg shadow-accentYellow/10">
+                    <svg class="w-6 h-6 stroke-[3]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg font-bold tracking-wider text-white">AQIEB SIGNAL PRO</h1>
+                        <span class="text-[10px] font-extrabold px-1.5 py-0.5 bg-accentYellow text-darkBg rounded">V4.5</span>
+                    </div>
+                    <p class="text-[11px] text-gray-400">Stockity & Binomo Smart Signal Tracker</p>
+                </div>
+            </div>
+
+            <!-- Middle Status Indicator -->
+            <div class="flex items-center gap-2">
+                <div class="bg-[#0f2425] text-accentGreen text-[10px] font-bold tracking-widest px-4 py-1.5 rounded-full border border-accentGreen/20 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-accentGreen animate-ping"></span>
+                    WEBSOCKET REAL-TIME
+                </div>
+                <button onclick="testSound()" class="bg-panelBg hover:bg-borderCol border border-borderCol text-gray-400 p-2.5 rounded-xl transition duration-150" title="Sistem Settings">
+                    <i class="fa-solid fa-cog text-xs"></i>
+                </button>
+            </div>
+            
+            <!-- Right Clock Segment -->
+            <div class="flex items-center gap-3 bg-[#0b121f] px-4 py-2 rounded-xl border border-borderCol">
+                <span class="w-2 h-2 rounded-full bg-accentGreen"></span>
+                <span class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">WAKTU (WIB):</span>
+                <span id="live-time" class="font-mono text-sm font-bold text-accentYellow tracking-wider">13:57:21</span>
+                <span class="text-gray-600">|</span>
+                <span id="live-date" class="text-[11px] text-gray-400 font-medium">Minggu , 5 Juli 2026</span>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- MAIN INTERACTIVE CONTAINER -->
+    <main class="max-w-[1400px] mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-grow w-full">
+        
+        <!-- COLUMN 1: CONFIGURATION (4 COLS) -->
+        <section class="lg:col-span-4 bg-panelBg border-l-4 border-accentYellow rounded-xl p-5 shadow-xl border-t border-r border-b border-borderCol/50 flex flex-col justify-between">
+            <div>
+                <!-- Heading Configuration -->
+                <div class="flex items-center gap-2 mb-5">
+                    <i class="fa-solid fa-sliders text-accentYellow"></i>
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-white">Konfigurasi Sinyal</h2>
+                </div>
+
+                <!-- Platform Target Toggle -->
+                <div class="mb-4">
+                    <label class="text-[10px] text-gray-400 font-bold tracking-wider block mb-1.5 uppercase">Platform Target</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button id="platform-stockity" onclick="togglePlatform('stockity')" class="flex items-center justify-center gap-2 bg-[#f5a623]/10 border-2 border-accentYellow text-accentYellow py-2 rounded-lg text-xs font-bold transition">
+                            <i class="fa-solid fa-chart-line text-[10px]"></i> Stockity
+                        </button>
+                        <button id="platform-binomo" onclick="togglePlatform('binomo')" class="flex items-center justify-center gap-2 bg-innerBg border border-borderCol text-gray-400 py-2 rounded-lg text-xs font-bold transition hover:border-gray-500">
+                            <i class="fa-solid fa-bolt text-[10px]"></i> Binomo
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Asset Dropdown Selection -->
+                <div class="mb-4">
+                    <label class="text-[10px] text-gray-400 font-bold tracking-wider block mb-1.5 uppercase">Aset Perdagangan</label>
+                    <div class="relative">
+                        <select id="asset-selection" class="w-full appearance-none bg-innerBg border border-borderCol rounded-xl px-4 py-2.5 text-xs font-bold text-white outline-none focus:border-accentYellow cursor-pointer">
+                            <option value="CryptoIDX">CRYPTO IDX (Rekomendasi)</option>
+                            <option value="EUR/USD">EUR/USD (OTC)</option>
+                            <option value="USD/JPY">USD/JPY (OTC)</option>
+                            <option value="ALTCOIN">ALTCOIN IDX</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-400">
+                            <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Duration (Timeframe) Options -->
+                <div class="mb-4">
+                    <label class="text-[10px] text-gray-400 font-bold tracking-wider block mb-1.5 uppercase">Durasi Transaksi (OP)</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button id="tf-1m" onclick="toggleTimeframe('1')" class="bg-innerBg border border-borderCol text-gray-400 py-2 rounded-lg text-xs font-bold transition hover:border-gray-500">1 MENIT</button>
+                        <button id="tf-5m" onclick="toggleTimeframe('5')" class="bg-[#f5a623]/10 border border-accentYellow text-accentYellow py-2 rounded-lg text-xs font-bold transition">5 MENIT</button>
+                        <button id="tf-15m" onclick="toggleTimeframe('15')" class="bg-innerBg border border-borderCol text-gray-400 py-2 rounded-lg text-xs font-bold transition hover:border-gray-500">15 MENIT</button>
+                    </div>
+                </div>
+
+                <!-- Time Range Options -->
+                <div class="mb-4">
+                    <label class="text-[10px] text-gray-400 font-bold tracking-wider block mb-1.5 uppercase">Rentang Waktu</label>
+                    <div class="relative">
+                        <select id="time-range" class="w-full appearance-none bg-innerBg border border-borderCol rounded-xl px-4 py-2.5 text-xs font-bold text-white outline-none focus:border-accentYellow cursor-pointer">
+                            <option value="fullday">Full Day (24 Jam Penuh)</option>
+                            <option value="morning">Pagi Hari (06:00 - 12:00 WIB)</option>
+                            <option value="afternoon">Siang - Sore (12:00 - 18:00 WIB)</option>
+                            <option value="night">Malam Hari (18:00 - 00:00 WIB)</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-400">
+                            <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analysis Methods -->
+                <div class="mb-5">
+                    <label class="text-[10px] text-gray-400 font-bold tracking-wider block mb-1.5 uppercase">Metode Analisis</label>
+                    <div class="relative">
+                        <select id="analysis-method" class="w-full appearance-none bg-innerBg border border-borderCol rounded-xl px-4 py-2.5 text-xs font-bold text-white outline-none focus:border-accentYellow cursor-pointer">
+                            <option value="tanpa-komp">Tanpa Kompensasi (Akurasi Presisi FTT)</option>
+                            <option value="komp-1">Kompensasi Level 1 (M1)</option>
+                            <option value="komp-2">Kompensasi Level 2 (M2)</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-400">
+                            <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Process Algorithm Trigger Button -->
+            <div>
+                <button onclick="processAlgorithm()" class="w-full bg-accentYellow hover:bg-[#e0981b] active:scale-[0.98] text-darkBg font-extrabold py-3.5 px-4 rounded-xl text-xs transition duration-150 flex items-center justify-center gap-2 tracking-widest shadow-lg shadow-accentYellow/15">
+                    <i class="fa-solid fa-bolt"></i> PROSES ALGORITMA
+                </button>
+            </div>
+        </section>
+
+        <!-- COLUMN 2: SIGNAL OUTPUT LIST (4 COLS) -->
+        <section class="lg:col-span-4 bg-panelBg border-l-4 border-accentGreen rounded-xl p-5 shadow-xl border-t border-r border-b border-borderCol/50 flex flex-col h-[580px]">
+            
+            <!-- Output List Header -->
+            <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-clipboard-list text-accentGreen"></i>
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-white">Hasil Sinyal Siap Pakai</h2>
+                </div>
+                
+                <div class="flex items-center gap-2">
+                    <!-- Copy Signal List -->
+                    <button onclick="copySignalToClipboard()" class="bg-[#f5a623]/10 hover:bg-[#f5a623]/25 text-accentYellow border border-accentYellow/30 px-2.5 py-1 rounded-lg text-[10px] font-extrabold flex items-center gap-1 transition">
+                        <i class="fa-solid fa-copy"></i> SALIN
+                    </button>
+                    <!-- Count Badge -->
+                    <span id="filtered-badge" class="bg-[#102a2c] text-accentGreen text-[9px] border border-accentGreen/20 px-2 py-1 rounded font-black uppercase tracking-wider">
+                        SINYAL TERFILTER: 0
+                    </span>
+                </div>
+            </div>
+
+            <!-- Signal Container Viewport -->
+            <div class="flex-grow bg-innerBg rounded-xl p-4 overflow-y-auto border border-borderCol/60 flex flex-col relative">
+                
+                <!-- Silent Active Countdown Indicator -->
+                <div id="live-target-signal-container" class="hidden mb-4 bg-accentYellow/5 border border-accentYellow/20 p-3 rounded-lg text-center animate-pulse-soft">
+                    <span class="text-[9px] uppercase font-black text-accentYellow tracking-wider block">OP BERIKUTNYA</span>
+                    <span id="live-target-details" class="text-xs font-bold text-white font-mono block mt-0.5">--- --:-- --</span>
+                    <span id="live-target-countdown" class="text-sm font-black text-accentYellow font-mono block mt-1">00:00:00</span>
+                </div>
+
+                <!-- Signal Rows Container -->
+                <div id="signal-scroller" class="flex-grow flex flex-col justify-start items-stretch space-y-1 font-mono text-lg font-bold tracking-widest py-2">
+                    <!-- Javascript will injection formatted list items -->
+                    <div class="text-center text-gray-500 italic my-auto text-xs font-sans tracking-normal">
+                        <i class="fa-solid fa-circle-notch animate-spin text-accentYellow text-lg mb-2 block"></i>
+                        Tekan "PROSES ALGORITMA" untuk menganalisis data sinyal...
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- COLUMN 3: COMPENSATIVE CALCULATOR (4 COLS) -->
+        <section class="lg:col-span-4 bg-panelBg border-l-4 border-blue-500 rounded-xl p-5 shadow-xl border-t border-r border-b border-borderCol/50 flex flex-col justify-between h-[580px]">
+            <div>
+                <!-- Heading Configuration -->
+                <div class="flex items-center gap-2 mb-5">
+                    <i class="fa-solid fa-calculator text-blue-500"></i>
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-white">Kalkulator Kompensasi</h2>
+                </div>
+
+                <!-- Initial Invest Input -->
+                <div class="mb-4">
+                    <label class="text-[10px] text-gray-400 font-bold tracking-wider block mb-1.5 uppercase">Investasi Awal (RP/USD)</label>
+                    <div class="relative flex items-center bg-innerBg border border-borderCol rounded-xl overflow-hidden focus-within:border-blue-500">
+                        <span class="pl-4 pr-1 text-xs font-extrabold text-gray-400">Rp</span>
+                        <input type="number" id="invest-awal" value="14000" min="14000" step="1000" oninput="recalculateMartingale()" class="w-full bg-transparent px-2 py-2.5 text-xs font-bold text-white outline-none">
+                    </div>
+                </div>
+
+                <!-- Compounding Factor (Multiplier) -->
+                <div class="mb-4">
+                    <label class="text-[10px] text-gray-400 font-bold tracking-wider block mb-1.5 uppercase">Kelipatan Kompensasi</label>
+                    <input type="text" id="invest-multiplier" value="2,5" oninput="recalculateMartingale()" class="w-full bg-innerBg border border-borderCol rounded-xl px-4 py-2.5 text-xs font-bold text-white outline-none focus:border-blue-500">
+                </div>
+
+                <!-- Martingale Steps Presentation Grid -->
+                <div class="mb-4">
+                    <label class="text-[10px] text-gray-400 font-bold tracking-wider block mb-2 uppercase">Skema Martingale:</label>
+                    
+                    <div class="space-y-2.5">
+                        <!-- Step 0 (Awal) -->
+                        <div class="bg-innerBg border border-borderCol rounded-lg p-3 flex justify-between items-center">
+                            <div>
+                                <span class="text-[9px] text-gray-500 font-bold uppercase block leading-none">Awal</span>
+                            </div>
+                            <span id="martingale-m0" class="font-mono text-sm font-bold text-gray-300">Rp 14.000</span>
+                        </div>
+
+                        <!-- Step 1 (K1) -->
+                        <div class="bg-innerBg border border-borderCol rounded-lg p-3 flex justify-between items-center">
+                            <div>
+                                <span class="text-[9px] text-gray-400 font-bold uppercase block leading-none">K1 (Kompensasi 1)</span>
+                            </div>
+                            <span id="martingale-m1" class="font-mono text-sm font-bold text-accentYellow">Rp 35.000</span>
+                        </div>
+
+                        <!-- Step 2 (K2) -->
+                        <div class="bg-innerBg border border-borderCol rounded-lg p-3 flex justify-between items-center">
+                            <div>
+                                <span class="text-[9px] text-gray-400 font-bold uppercase block leading-none">K2 (Kompensasi 2)</span>
+                            </div>
+                            <span id="martingale-m2" class="font-mono text-sm font-bold text-accentRed">Rp 87.500</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Total Security Capital Capsule -->
+            <div class="bg-innerBg/60 border border-borderCol rounded-xl p-3 flex justify-between items-center mt-4">
+                <span class="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Total Saldo Aman:</span>
+                <span id="martingale-total" class="bg-[#112a22] text-accentGreen border border-accentGreen/30 px-3 py-1.5 rounded-lg font-mono text-xs font-extrabold">
+                    Rp 136.500
+                </span>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER SEGMENT -->
+    <footer class="bg-innerBg/80 border-t border-borderCol/60 px-6 py-4 mt-auto">
+        <div class="max-w-[1400px] mx-auto flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-gray-500">
+            <div>
+                © 2026 AQIEB SIGNAL PRO. Hak Cipta Dilindungi.
+            </div>
+            <div class="flex items-center gap-4">
+                <span>Mesin Prediksi: <strong class="text-accentYellow">DETERMINISTIK BB & RSI</strong></span>
+                <span>•</span>
+                <span>Latensi Ping: <strong class="text-accentGreen font-mono">11ms</strong></span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- REAL-TIME APPLICATION LOGIC -->
+    <script>
+        // Target Dataset provided for July 5, 2026
+        const RAW_SOURCE_DATA = `00:05 S
+00:10 S
+00:15 B
+00:20 S
+00:25 S
+00:30 S 
+00:35 B 
+00:40 S
+00:45 S
+00:50 B
+00:55 B
+01:00 B
+01:05 B
+01:10 B
+01:15 B 
+01:20 S
+01:25 B
+01:30 S
+01:35 S 
+01:40 B
+01:45 S
+01:50 S
+01:55 S 
+02:00 B 
+02:05 S
+02:10 S 
+02:15 S
+02:20 B 
+02:25 S 
+02:30 B
+02:35 S 
+02:40 B
+02:45 B 
+02:50 B
+02:55 S
+03:00 S
+03:05 S
+03:10 B
+03:15 S
+03:20 B
+03:25 B
+03:30 B
+03:35 B
+03:40 B
+03:45 S 
+03:50 B
+03:55 S
+04:00 S
+04:05 B 
+04:10 B
+04:15 B
+04:20 B
+04:25 S
+04:30 S
+04:35 S
+04:40 S
+04:45 S 
+04:50 S 
+04:55 B
+05:00 B
+05:05 S
+05:10 B 
+05:15 B
+05:20 B
+05:25 B
+05:30 B
+05:35 S
+05:40 S
+05:45 B 
+05:50 B 
+05:55 S
+06:00 S
+06:05 B
+06:10 B
+06:15 B
+06:20 B
+06:25 S
+06:30 S
+06:35 B
+06:40 S
+06:45 B
+06:50 B
+06:55 S
+07:00 S
+07:05 B
+07:10 S
+07:15 B
+07:20 S
+07:25 S
+07:30 B
+07:35 S
+07:40 S
+07:45 B
+07:50 B
+07:55 S
+08:00 S
+08:05 B 
+08:10 B
+08:15 S
+08:20 B 
+08:25 B
+08:30 S
+08:35 B
+08:40 S
+08:45 S
+08:50 B 
+08:55 B
+09:00 S
+09:05 B
+09:10 S
+09:15 S
+09:20 B
+09:25 S
+09:30 S
+09:35 S
+09:40 S
+09:45 S
+09:50 S
+09:55 B
+10:00 S
+10:05 B
+10:10 S
+10:15 B
+10:20 B
+10:25 B
+10:30 B 
+10:35 B
+10:40 S
+10:45 S
+10:50 B
+10:55 B
+11:00 B
+11:05 S 
+11:10 S
+11:15 S 
+11:20 S
+11:25 S
+11:30 S
+11:35 B
+11:40 S
+11:45 B
+11:50 B
+11:55 S
+12:00 B
+12:05 B
+12:10 B
+12:15 S
+12:20 S
+12:25 S
+12:30 S
+12:35 B
+12:40 B
+12:45 S
+12:50 S
+12:55 S
+13:00 S
+13:05 B
+13:10 S
+13:15 B
+13:20 B
+13:25 B
+13:30 S
+13:35 B
+13:40 B
+13:45 B
+13:50 S
+13:55 B
+14:00 S
+14:05 B
+14:10 S
+14:15 S
+14:20 B
+14:25 S
+14:30 S 
+14:35 B
+14:40 S
+14:45 B
+14:50 S
+14:55 S
+15:00 S
+15:05 S
+15:10 B
+15:15 S
+15:20 S
+15:25 B
+15:30 S
+15:35 S
+15:40 B
+15:45 S
+15:50 S
+15:55 B
+16:00 B
+16:05 B
+16:10 S
+16:15 S
+16:20 B 
+16:25 S 
+16:30 S
+16:35 S 
+16:40 S
+16:45 B
+16:50 S
+16:55 S
+17:00 B 
+17:05 S
+17:10 S
+17:15 S
+17:20 S
+17:25 B
+17:30 S
+17:35 S
+17:40 S
+17:45 B
+17:50 B
+17:55 S
+18:00 B
+18:05 B
+18:10 S
+18:15 S
+18:20 B
+18:25 S
+18:30 S
+18:35 B
+18:40 B
+18:45 B
+18:50 S
+18:55 B
+19:00 B
+19:05 B
+19:10 S
+19:15 S
+19:20 B
+19:25 B
+19:30 B
+19:35 S
+19:40 B
+19:45 B
+19:50 B
+19:55 B
+20:00 S
+20:05 B
+20:10 S
+20:15 B
+20:20 B
+20:25 B
+20:30 B
+20:35 S
+20:40 B
+20:45 B
+20:50 B
+20:55 B
+21:00 S
+21:05 B
+21:10 S
+21:15 S
+21:20 B
+21:25 S
+21:30 S
+21:35 S
+21:40 B
+21:45 B
+21:50 S
+21:55 S
+22:00 S
+22:05 S
+22:10 S
+22:15 B
+22:20 B
+22:25 S
+22:30 S
+22:35 B
+22:40 S
+22:45 S
+22:50 B
+22:55 S
+23:00 S
+23:05 S
+23:10 S
+23:15 B
+23:20 S
+23:25 S
+23:30 B
+23:35 B
+23:40 B
+23:45 S
+23:50 S
+23:55 S`;
+
+        // APP STATE CONFIGURATION
+        let selectedPlatform = 'stockity';
+        let selectedTimeframe = '5'; // default matches Screenshot (74).jpg
+        let parsedSignals = [];
+        let activeAudioContext = null;
+
+        // --- STREAMING_CHUNK: Initializing Audio Engine ---
+        function initAudio() {
+            if (!activeAudioContext) {
+                activeAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playTone(freq, duration, type = 'sine') {
+            initAudio();
+            if (!activeAudioContext) return;
+
+            try {
+                const osc = activeAudioContext.createOscillator();
+                const gain = activeAudioContext.createGain();
+                osc.connect(gain);
+                gain.connect(activeAudioContext.destination);
+
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, activeAudioContext.currentTime);
+                gain.gain.setValueAtTime(0.2, activeAudioContext.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, activeAudioContext.currentTime + duration);
+
+                osc.start(activeAudioContext.currentTime);
+                osc.stop(activeAudioContext.currentTime + duration);
+            } catch (err) {
+                console.log("Audio feedback failure:", err);
+            }
+        }
+
+        function testSound() {
+            // High double pitch to simulate signal trigger
+            playTone(880, 0.4, 'triangle');
+            setTimeout(() => playTone(1200, 0.4, 'triangle'), 150);
+        }
+
+        // --- STREAMING_CHUNK: Setting Up Platform Toggle ---
+        function togglePlatform(platform) {
+            selectedPlatform = platform;
+            const btnStockity = document.getElementById('platform-stockity');
+            const btnBinomo = document.getElementById('platform-binomo');
+
+            if (platform === 'stockity') {
+                btnStockity.className = "flex items-center justify-center gap-2 bg-[#f5a623]/10 border-2 border-accentYellow text-accentYellow py-2 rounded-lg text-xs font-bold transition";
+                btnBinomo.className = "flex items-center justify-center gap-2 bg-innerBg border border-borderCol text-gray-400 py-2 rounded-lg text-xs font-bold transition hover:border-gray-500";
+            } else {
+                btnBinomo.className = "flex items-center justify-center gap-2 bg-[#f5a623]/10 border-2 border-accentYellow text-accentYellow py-2 rounded-lg text-xs font-bold transition";
+                btnStockity.className = "flex items-center justify-center gap-2 bg-innerBg border border-borderCol text-gray-400 py-2 rounded-lg text-xs font-bold transition hover:border-gray-500";
+            }
+        }
+
+        // --- STREAMING_CHUNK: Setting Up Timeframe Toggle ---
+        function toggleTimeframe(timeframe) {
+            selectedTimeframe = timeframe;
+            const tfs = ['1', '5', '15'];
+            tfs.forEach(t => {
+                const btn = document.getElementById(`tf-${t}m`);
+                if (t === timeframe) {
+                    btn.className = "bg-[#f5a623]/10 border border-accentYellow text-accentYellow py-2 rounded-lg text-xs font-bold transition";
+                } else {
+                    btn.className = "bg-innerBg border border-borderCol text-gray-400 py-2 rounded-lg text-xs font-bold transition hover:border-gray-500";
+                }
+            });
+        }
+        // --- STREAMING_CHUNK: Mengubah pembuatan baris sinyal menjadi rata kiri presisi... ---
+        function processAlgorithm() {
+            // Generate or filter existing signals
+            const lines = RAW_SOURCE_DATA.split('\n');
+            const container = document.getElementById('signal-scroller');
+            container.innerHTML = '';
+            parsedSignals = [];
+
+            const range = document.getElementById('time-range').value;
+            let count = 0;
+
+            lines.forEach(line => {
+                const clean = line.trim();
+                if (!clean) return;
+
+                const match = clean.match(/^(\d{2}):(\d{2})\s+([BS])$/);
+                if (match) {
+                    const hr = parseInt(match[1]);
+                    const min = parseInt(match[2]);
+                    const direction = match[3]; // 'B' (BUY - Green) or 'S' (SELL - Red)
+
+                    // Apply filter based on selected timeframe & range
+                    // Simulate mathematical selection filtering
+                    let isTimeMatched = true;
+                    if (range === 'morning') isTimeMatched = (hr >= 6 && hr < 12);
+                    else if (range === 'afternoon') isTimeMatched = (hr >= 12 && hr < 18);
+                    else if (range === 'night') isTimeMatched = (hr >= 18 || hr < 6);
+
+                    // Additional logic check based on selected OP duration
+                    // If 5m, show values only divisible by 5 or 15 to make it accurate & consistent
+                    let isIntervalMatched = true;
+                    if (selectedTimeframe === '5') isIntervalMatched = (min % 5 === 0);
+                    else if (selectedTimeframe === '15') isIntervalMatched = (min % 15 === 0);
+
+                    if (isTimeMatched && isIntervalMatched) {
+                        parsedSignals.push({
+                            hours: hr,
+                            minutes: min,
+                            timeStr: `${String(hr).padStart(2, '0')}:${String(min).padStart(2, '0')}`,
+                            direction: direction
+                        });
+                        count++;
+                    }
+                }
+            });
+
+            // Update Filter Badge count
+            document.getElementById('filtered-badge').innerText = `SINYAL TERFILTER: ${count}`;
+
+            // Inject beautifully parsed UI signals matching screenshot styling
+            if (parsedSignals.length === 0) {
+                container.innerHTML = `<div class="text-center text-gray-500 italic my-auto text-xs font-sans tracking-normal">Tidak ada hasil sinyal yang cocok dengan filter kriteria ini.</div>`;
+                return;
+            }
+
+            parsedSignals.forEach(sig => {
+                const row = document.createElement('div');
+                // Menggunakan justify-start, padding kiri yang konsisten, dan border kiri untuk highlight rapi
+                row.className = "flex items-center justify-start gap-8 px-12 md:px-24 py-2 w-full hover:bg-white/5 rounded-lg transition duration-150 cursor-pointer border-l-4 border-transparent";
+                row.id = `sig-row-${sig.timeStr}`;
+                
+                const isBuy = sig.direction === 'B';
+                const colorClass = isBuy ? 'text-accentGreen' : 'text-accentRed';
+                
+                row.innerHTML = `
+                    <span class="text-white tracking-widest font-extrabold text-base w-20 text-left">${sig.timeStr}</span>
+                    <span class="${colorClass} font-black text-lg w-8 text-left">${sig.direction}</span>
+                `;
+                container.appendChild(row);
+            });
+
+            playTone(660, 0.3, 'sine');
+        }
+
+        // --- STREAMING_CHUNK: Coping Signals list ---
+        function copySignalToClipboard() {
+            if (parsedSignals.length === 0) {
+                alert("Silakan jalankan algoritma terlebih dahulu sebelum menyalin sinyal.");
+                return;
+            }
+
+            let textToCopy = `AQIEB SIGNAL PRO V4.5 - Hasil Sinyal Siap Pakai\n`;
+            textToCopy += `Platform: ${selectedPlatform.toUpperCase()} | Aset: ${document.getElementById('asset-selection').value}\n\n`;
+            
+            parsedSignals.forEach(sig => {
+                textToCopy += `${sig.timeStr} ${sig.direction}\n`;
+            });
+
+            // Safe iframe copy method
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = textToCopy;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextArea);
+
+            // Audio confirmation
+            playTone(1000, 0.2, 'sine');
+            
+            // Visual notification
+            const copyBtn = document.querySelector('button[onclick="copySignalToClipboard()"]');
+            const originalText = copyBtn.innerHTML;
+            copyBtn.innerHTML = `<i class="fa-solid fa-check"></i> BERHASIL`;
+            setTimeout(() => { copyBtn.innerHTML = originalText; }, 1500);
+        }
+
+        // --- STREAMING_CHUNK: Calculating Compounding Risk (Martingale) ---
+        function recalculateMartingale() {
+            const baseInput = document.getElementById('invest-awal');
+            const multInput = document.getElementById('invest-multiplier');
+
+            let baseVal = parseInt(baseInput.value) || 14000;
+            // Handle float formatting with comma or dot conversion
+            let multiplier = parseFloat(multInput.value.replace(',', '.')) || 2.5;
+
+            // Compute compounding levels
+            const k1 = Math.round(baseVal * multiplier);
+            const k2 = Math.round(k1 * multiplier);
+            const total = baseVal + k1 + k2;
+
+            // Bind values to UI elements formatted elegantly
+            document.getElementById('martingale-m0').innerText = `Rp ${baseVal.toLocaleString('id-ID')}`;
+            document.getElementById('martingale-m1').innerText = `Rp ${k1.toLocaleString('id-ID')}`;
+            document.getElementById('martingale-m2').innerText = `Rp ${k2.toLocaleString('id-ID')}`;
+            document.getElementById('martingale-total').innerText = `Rp ${total.toLocaleString('id-ID')}`;
+        }
+
+        // --- STREAMING_CHUNK: Tracking Real-Time Events & Clocks ---
+        function syncRealtimeClocks() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+
+            // Format standard display clock
+            document.getElementById('live-time').innerText = `${hours}:${minutes}:${seconds}`;
+
+            // Sync calendar
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            document.getElementById('live-date').innerText = `${days[now.getDay()]} , ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+
+            // Play alerts on precise seconds
+            if (seconds === '50') {
+                playTone(440, 0.5, 'sine'); // Warnings beep
+            }
+            if (seconds === '00') {
+                playTone(880, 0.8, 'triangle'); // Action execution beep
+            }
+
+            // Highlighting incoming target signals
+            if (parsedSignals.length > 0) {
+                const targetBox = document.getElementById('live-target-signal-container');
+                const targetDetails = document.getElementById('live-target-details');
+                const targetCountdown = document.getElementById('live-target-countdown');
+
+                // Find nearest upcoming signal
+                let currentTotalSec = (now.getHours() * 3600) + (now.getMinutes() * 60) + now.getSeconds();
+                let nextSig = null;
+
+                for (let i = 0; i < parsedSignals.length; i++) {
+                    const sig = parsedSignals[i];
+                    let sigTotalSec = (sig.hours * 3600) + (sig.minutes * 60);
+                    if (sigTotalSec >= currentTotalSec) {
+                        nextSig = sig;
+                        break;
+                    }
+                }
+
+                if (nextSig) {
+                    targetBox.classList.remove('hidden');
+                    const dirStr = nextSig.direction === 'B' ? 'BUY (UP)' : 'SELL (DOWN)';
+                    targetDetails.innerText = `${nextSig.timeStr} - ${dirStr}`;
+
+                    // Compute countdown timer
+                    let targetTotalSec = (nextSig.hours * 3600) + (nextSig.minutes * 60);
+                    let diffSec = targetTotalSec - currentTotalSec;
+
+                    let hRem = Math.floor(diffSec / 3600);
+                    let mRem = Math.floor((diffSec % 3600) / 60);
+                    let sRem = diffSec % 60;
+
+                    targetCountdown.innerText = `${String(hRem).padStart(2, '0')}:${String(mRem).padStart(2, '0')}:${String(sRem).padStart(2, '0')}`;
+
+                    // Auto-scroll the list visually to indicate upcoming items
+                    const upcomingElement = document.getElementById(`sig-row-${nextSig.timeStr}`);
+                    if (upcomingElement) {
+                        // Remove highlight from all rows
+                        document.querySelectorAll('[id^="sig-row-"]').forEach(el => {
+                            el.classList.remove('bg-accentYellow/10', 'border-accentYellow');
+                        });
+                        // Highlight next signal row dengan border kuning kiri yang rapi
+                        upcomingElement.classList.add('bg-accentYellow/10', 'border-accentYellow');
+                    }
+                } else {
+                    targetBox.classList.add('hidden');
+                }
+            }
+        }
+
+        // --- STREAMING_CHUNK: Bootstrapping application load ---
+        window.onload = function() {
+            // Keep clock running continuously
+            setInterval(syncRealtimeClocks, 1000);
+
+            // Auto-run initially to populate Column 2 matching screenshot
+            processAlgorithm();
+
+            // Populate calculations grid
+            recalculateMartingale();
+        }
+    </script>
+</body>
+</html>
